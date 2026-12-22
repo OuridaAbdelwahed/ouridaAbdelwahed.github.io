@@ -221,10 +221,9 @@ function measure() {
   );
   heading('#experience h2', 0.16, 8, 20, 0.38);
   heading('#experience>div:nth-of-type(2) h2', 0.16, 9, 21.9, 0.05);
-  if (phone) {
-    const endBio = bounds(document.querySelector('#about p:last-child'));
-    place(endBio.cy - H * 0.5, W * 0.94, endBio.cy, W * 0.1, 7.75, 19, 0.25);
-  }
+  const bio = document.querySelector('#about').getBoundingClientRect();
+  const exit = scrollY + bio.bottom - Math.min(W * 0.04, 52);
+  place(exit - H * 0.5, W * (phone ? 0.94 : 0.42), exit, W * 0.1, 7.75, 19, 0.25);
   const cv = bounds(document.querySelector('#cv'));
   place(cv.cy - H * 0.5, W * 0.83, cv.cy, W * 0.16, 10, 23, 0.54);
   const foot = document.querySelector('footer').getBoundingClientRect();

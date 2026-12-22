@@ -615,3 +615,6 @@ footer h2 {
   .row { gap: 12px }
   .row strong { font-size: 18px }
 }
+/* Keep the sculpture in the gutter as the bio and project details pass. */
+#about > div:last-child { background: #e7ecf6; }
+#work details { background: linear-gradient(to right, #0c1019 80%, transparent 85%); }
