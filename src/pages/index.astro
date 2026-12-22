@@ -80,31 +80,33 @@ const study = [
       type="font/woff2"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="/studio.css?v=4" />
+    <link rel="stylesheet" href="/studio.css?v=5" />
   </head>
   <body>
 <canvas id="form" aria-hidden="true"></canvas>
     <header id="home">
+      <div id="halo" aria-hidden="true"></div><div id="meter" aria-hidden="true"></div>
       <nav>
         <a class="brand" href="#home" aria-label="Abdelwahed Ourida, home"
           ><img src="/favicon.svg" width="74" height="42" alt="" /></a
         >
         <div class="navlinks">
-          <a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a>
+          <a href="#projects">Work</a><a href="#about">About</a><a href="#experience">Experience</a>
         </div>
+        <button id="sound" aria-label="Sound" aria-pressed="false" title="Enable sound" hidden><i></i><i></i><i></i><i></i><i></i></button>
         <a class="pill" href="#contact">Let’s talk <Arrow/></a>
         <button id="menu" aria-expanded="false" aria-controls="mobile">Menu</button>
       </nav>
       <div id="mobile" hidden>
-        <a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a
-          href="#cv">Download CV</a>
+        <a href="#projects">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a
+          href="#cv">Download CV</a><a href="#contact">Contact</a>
       </div>
       <div class="intro">
         <div class="copy">
 
           <h1>Abdelwahed<br />Ourida<span>.</span></h1>
           <p>Data Engineering &amp; AI Student<br /><span>EST Khénifra, Morocco</span></p>
-          <a class="pill blue" href="#work">Explore work <Arrow kind="down"/></a><button
+          <a class="pill blue" href="#projects">Explore work <Arrow kind="down"/></a><button
             class="cv"
             id="choose">Download CV <Arrow kind="download"/></button>
         </div>
@@ -134,12 +136,19 @@ const study = [
           </div>
         </div>
       </section>
+      <section id="projects">
+        <div class="indexTitle"><h2>Projects</h2><div>0{work.length}<Arrow kind="down"/></div></div>
+        <div class="tiles">{work.map((p,i)=><a class="tile" href={'#case-'+i}>
+          <div class="visual"><canvas width="720" height="460" aria-hidden="true"></canvas></div>
+          <small>{p.stack}</small><strong>{p.title}</strong>
+        </a>)}</div>
+      </section>
       <section id="work">
-        <h2>Selected work<span>.</span></h2>
+        <h2>Case studies<span>.</span></h2>
         <div class="grid">
           {
             work.map((p, i) => (
-              <article>
+              <article id={'case-'+i}>
                 <div class="target" aria-hidden="true"><img loading="lazy" alt="" src={'/form'+[1,2,0,1][i]+'.webp'}/></div>
                 <div class="description">
                 <h3>{p.title}</h3>
@@ -169,7 +178,13 @@ const study = [
             ))
         }
       </section>
-      <section id="about">
+      <div id="about" class="bioStage">
+        <div class="sky"><canvas aria-hidden="true"></canvas>
+          <div class="mega" aria-hidden="true">OURIDA</div>
+          <div class="split"><div>Data engineering<br/><em>and AI student</em></div><em>EST Khénifra<br/>Morocco</em></div>
+        </div>
+      </div>
+      <section id="profile">
         <div>
           <h2>About me<span>.</span></h2><img
             class="portrait"
@@ -191,24 +206,16 @@ const study = [
             events. I also helped organize an international conference on language teaching in the
             digital age.
           </p>
-          {
-            [
-              ['Data', 'SQL, PostgreSQL, MySQL, SQLite, NumPy, Matplotlib'],
-              [
-                'AI & software',
-                'Python, InsightFace, FastAPI, PyQt, PHP, Laravel, JavaScript, React',
-              ],
-              ['Deployment', 'Ubuntu, Nginx'],
-              ['Languages', 'Arabic, French, English'],
-            ].map(([k, v]) => (
-              <p>
-                <strong>{k}</strong>
-                <br />
-                {v}
-              </p>
-            ))
-          }
         </div>
+      </section>
+      <div class="ticker" aria-hidden="true">{[0,1].map(()=> <div>Python · PostgreSQL · InsightFace · FastAPI · MySQL · PyQt · </div>)}</div>
+      <section class="expert"><h2>Areas of<br/>expertise</h2>
+        <div class="deck">{[
+          ['Data','SQL','PostgreSQL','MySQL','SQLite','NumPy & Matplotlib'],
+          ['AI & APIs','Python','InsightFace','FastAPI','REST APIs','Computer vision'],
+          ['Software','PyQt','PHP & Laravel','React','JavaScript','Ubuntu & Nginx'],
+          ['Languages','Arabic','French','English']
+        ].map(([title,...items])=><div class="suit"><strong>{title}</strong>{items.map(item=><div>{item}</div>)}<b aria-hidden="true">{title}</b></div>)}</div>
       </section>
       <section id="experience">
 
@@ -241,7 +248,7 @@ const study = [
         </div>
       </section>
       <div class="passage" aria-hidden="true">
-        <div class="tunnel"><div class="rails"></div><div class="message">Let’s build<br/>something together.</div></div>
+        <div class="tunnel"><div class="rails"></div><canvas class="rain"></canvas><div class="message">Let’s build<br/>something together.</div></div>
       </div>
     </main>
     <footer id="contact">
@@ -280,7 +287,8 @@ const study = [
         if (e.target === modal || e.target.closest('a')) modal.close();
       };
     </script>
-    <script is:inline defer src="/reveal.js?v=4"></script>
-    <script is:inline defer src="/form.js?v=4"></script>
+    <script is:inline defer src="/reveal.js?v=5"></script>
+    <script is:inline defer src="/motion.js?v=5"></script>
+    <script is:inline defer src="/form.js?v=5"></script>
   </body>
 </html>

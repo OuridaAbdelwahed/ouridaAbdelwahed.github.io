@@ -216,6 +216,17 @@ function measure() {
     place(note.cy - H * 0.5, W * 0.23, note.cy, W * 0.32, 1, 2.4, 0.1);
     place(reel.cy - H * 0.5, W * 0.5, reel.cy, W * 0.35, 2, 4, 0.87);
   }
+  const gallery = document.querySelector('#projects').getBoundingClientRect();
+  place(gallery.top + scrollY - H * 0.5, W * 0.5, gallery.top + scrollY, W * 0.08, 2, 4.5, 0.7);
+  place(
+    gallery.bottom + scrollY - H * 0.5,
+    W * 0.85,
+    gallery.bottom + scrollY,
+    W * 0.08,
+    1,
+    5,
+    0.4,
+  );
   const heading = (selector, scale, form, turn, chrome) => {
     const b = bounds(document.querySelector(selector));
     place(b.cy - H * 0.5, W * (phone ? 0.89 : 0.845), b.cy, W * scale, form, turn, chrome);
@@ -233,7 +244,7 @@ function measure() {
     place(focus + radius, b.cx, b.cy + radius * 0.48, b.size, f, turn + 0.32, metal);
   });
   heading('.extra', 0.15, 5, 14, 0.4);
-  const about = bounds(document.querySelector('#about h2'));
+  const about = bounds(document.querySelector('#profile h2'));
   place(
     about.cy - H * 0.5,
     phone ? W * 0.82 : W * 0.43,
@@ -255,7 +266,7 @@ function measure() {
   );
   heading('#experience h2', 0.16, 8, 20, 0.38);
   heading('#experience>div:nth-of-type(2) h2', 0.16, 9, 21.9, 0.05);
-  const bio = document.querySelector('#about').getBoundingClientRect();
+  const bio = document.querySelector('#profile').getBoundingClientRect();
   const exit = scrollY + bio.bottom - Math.min(W * 0.04, 52);
   place(exit - H * 0.5, W * (phone ? 0.94 : 0.42), exit, W * 0.1, 7.75, 19, 0.25);
   const cv = bounds(document.querySelector('#cv'));
@@ -342,8 +353,8 @@ function tick(now) {
     'px,0) scale(' +
     size / canvas.width +
     ')';
-  const angle=lerp('turn');
-  canvas.style.opacity=String(1-.84*Math.max(0,1-Math.abs(angle-28)));
+  const angle = lerp('turn');
+  canvas.style.opacity = String(1 - 0.84 * Math.max(0, 1 - Math.abs(angle - 28)));
   phase = lerp('form');
   spin = lerp('turn');
   tint = lerp('chrome');
