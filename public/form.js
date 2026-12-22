@@ -37,7 +37,7 @@ function init() {
  layout(location=0) in vec3 p;
  layout(location=1) in vec3 n;
  layout(location=2) in vec2 uv;
- uniform vec3 rot;
+ uniform vec3 rot; uniform vec4 layout3d;
  uniform vec3 weights;
  layout(location=3) in vec3 p1;
  layout(location=4) in vec3 n1;
@@ -47,7 +47,7 @@ function init() {
  mat2 R(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
  vec3 turn(vec3 q){q.yz=R(rot.x)*q.yz;q.xz=R(rot.y)*q.xz;q.xy=R(rot.z)*q.xy;return q;}
  void main(){P=turn(mat3(p,p1,p2)*weights);
- N=turn(mat3(n,n1,n2)*weights);U=uv;gl_Position=vec4(P.xy,-P.z*.5,1.);}`,
+ N=turn(mat3(n,n1,n2)*weights);U=uv;gl_Position=vec4(P.xy*layout3d.z+layout3d.xy,-P.z*.45*layout3d.z+layout3d.w,1.);}`,
   );
   shader(
     gl.FRAGMENT_SHADER,
@@ -142,10 +142,33 @@ function init() {
     }
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
   }
+  const layout = gl.getUniformLocation(program, 'layout3d');
   draw = () => {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
+    // Orbit smaller copies in depth as the cluster separates on scroll.
+    const cluster = Math.max(0, 1 - phase * 3);
+    if (cluster > 0) {
+      const total = compactViewport.matches ? 3 : 6;
+      for (let j = 0; j < total; j++) {
+        const angle = (j * 2 * PI) / total + spin * 2 + x * 0.7 + 0.4;
+        const depth = sin(angle * 2 + y);
+        const radius = 0.665 + 0.1 * (1 - cluster);
+        gl.uniform4f(
+          layout,
+          cos(angle) * radius,
+          sin(angle) * radius,
+          (0.225 + 0.066 * depth) * cluster,
+          0.37 - 0.29 * depth,
+        );
+        gl.uniform3f(weights, 0, j % 2, 1 - (j % 2));
+        gl.uniform1f(silver, j % 3 === 0 ? 0.05 : 0.96);
+        gl.uniform3f(loc, angle + x, 2 * spin + j + y, -angle * 1.8);
+        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+    gl.uniform4f(layout, 0, 0, 1 - 0.27 * cluster, 0);
     const k = Math.floor(phase) % 3,
       m = phase - Math.floor(phase);
     gl.uniform3f(
@@ -237,6 +260,25 @@ function measure() {
   place(exit - H * 0.5, W * (phone ? 0.94 : 0.42), exit, W * 0.1, 7.75, 19, 0.25);
   const cv = bounds(document.querySelector('#cv'));
   place(cv.cy - H * 0.5, W * 0.83, cv.cy, W * 0.16, 10, 23, 0.54);
+  const passage = document.querySelector('.passage');
+  if (passage) {
+    const r = passage.getBoundingClientRect(),
+      at = r.top + scrollY,
+      travel = r.height - H;
+    if (travel > 0) {
+      place(at, W * 0.5, at + H * 0.5, Math.min(W * 0.8, H * 0.9), 10.35, 24, 0.9);
+      place(
+        at + travel * 0.52,
+        W * 0.5,
+        at + travel * 0.52 + H * 0.5,
+        Math.min(W, H) * 0.18,
+        10.65,
+        26,
+        0.67,
+      );
+      place(at + travel, W * 0.5, at + travel + H * 0.5, Math.min(W, H) * 0.72, 11, 28, 0.85);
+    }
+  }
   const foot = document.querySelector('footer').getBoundingClientRect();
   const end = Math.max(0, document.documentElement.scrollHeight - H);
   place(
@@ -245,7 +287,7 @@ function measure() {
     scrollY + foot.top + foot.height * (phone ? 0.81 : 0.49),
     Math.min(W * (phone ? 0.49 : 0.34), foot.height * 0.94),
     11,
-    25,
+    29,
     0.92,
   );
   stops = stops
@@ -281,7 +323,7 @@ function tick(now) {
   const t = Math.min(1, (sy - a.at) / Math.max(1, b.at - a.at)),
     u = t * t * (3 - 2 * t);
   const lerp = (k) => a[k] + (b[k] - a[k]) * u;
-  const change = b.form !== a.form && a.at > 0;
+  const change = b.form !== a.form && a.at > 0 && a.turn < 24;
   // Fold the silhouette between sections and keep the surface continuous.
   const fold = change ? Math.sin(Math.PI * t) ** 2 : 0;
   const size = lerp('size') * (1 - fold * (compactViewport.matches ? 0.79 : 0.64));
@@ -300,6 +342,8 @@ function tick(now) {
     'px,0) scale(' +
     size / canvas.width +
     ')';
+  const angle=lerp('turn');
+  canvas.style.opacity=String(1-.84*Math.max(0,1-Math.abs(angle-28)));
   phase = lerp('form');
   spin = lerp('turn');
   tint = lerp('chrome');

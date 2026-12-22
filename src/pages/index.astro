@@ -80,7 +80,7 @@ const study = [
       type="font/woff2"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="/studio.css?v=3" />
+    <link rel="stylesheet" href="/studio.css?v=4" />
   </head>
   <body>
 <canvas id="form" aria-hidden="true"></canvas>
@@ -240,6 +240,9 @@ const study = [
           </div>
         </div>
       </section>
+      <div class="passage" aria-hidden="true">
+        <div class="tunnel"><div class="rails"></div><div class="message">Let’s build<br/>something together.</div></div>
+      </div>
     </main>
     <footer id="contact">
       <h2>Let’s talk.</h2><a class="email" href={'mailto:' + email}
@@ -277,7 +280,7 @@ const study = [
         if (e.target === modal || e.target.closest('a')) modal.close();
       };
     </script>
-    <script is:inline defer src="/reveal.js?v=3"></script>
-    <script is:inline defer src="/form.js?v=3"></script>
+    <script is:inline defer src="/reveal.js?v=4"></script>
+    <script is:inline defer src="/form.js?v=4"></script>
   </body>
 </html>

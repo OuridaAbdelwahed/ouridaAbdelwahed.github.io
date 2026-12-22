@@ -5,15 +5,17 @@
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
+          if (!entry.isIntersecting) {
+            if (entry.boundingClientRect.top > window.innerHeight)
+              entry.target.classList.remove('entered');
+            continue;
+          }
           entry.target.classList.add('entered');
-          observer.unobserve(entry.target);
         }
       },
       { rootMargin: '0px 0px -4%' },
     );
     document.querySelectorAll('h1,h2,article h3,.extra,[data-reveal]').forEach((el) => {
-      let n = 0;
       const split = (parent) =>
         [...parent.childNodes].forEach((node) => {
           if (node.nodeType === 1) {
@@ -27,7 +29,7 @@
               const mask = document.createElement('i');
               const word = document.createElement('i');
               word.textContent = text;
-              word.style.setProperty('--delay', Math.min(n++, 6) * 75 + 'ms');
+
               mask.className = 'mask';
               mask.append(word);
               return mask;
@@ -42,6 +44,65 @@
       el.classList.add('rise');
       observer.observe(el);
     });
+  }
+  // Stagger measured lines, including natural wraps after font loading.
+  const syncLines = () => {
+    const nodes = [...document.querySelectorAll('.reveal .mask')];
+    const offsets = nodes.map((node) => node.offsetTop);
+    let row = 0;
+    nodes.forEach((node, i) => {
+      if (!i || node.closest('.reveal') !== nodes[i - 1].closest('.reveal')) row = 0;
+      else if (Math.abs(offsets[i] - offsets[i - 1]) > 4) row++;
+      node.style.setProperty('--delay', Math.min(5, row) * 115 + 'ms');
+    });
+  };
+  syncLines();
+  document.fonts.ready.then(syncLines);
+  window.addEventListener('resize', syncLines);
+  const passage = document.querySelector('.passage');
+  if (passage) {
+    passage.classList.add('ready');
+    const rails = passage.querySelector('.rails');
+    const rings = Array.from({ length: matchMedia('(max-width:800px)').matches ? 8 : 13 }, () => {
+      const ring = document.createElement('i');
+      rails.append(ring);
+      return ring;
+    });
+    let start,
+      distance,
+      queued = false,
+      old;
+    function render() {
+      queued = false;
+      const t = Math.min(1, Math.max(0, (window.scrollY - start) / distance));
+      if (t === old || reduce.matches) return;
+      old = t;
+      rings.forEach((ring, i) => {
+        const z = (i / rings.length + t * 1.65) % 1;
+        ring.style.transform =
+          'translateZ(' + (-2200 + z * 2680) + 'px) rotate(' + (z * 46 + t * 135) + 'deg)';
+        ring.style.opacity = Math.min(1, z * 5, (1 - z) * 7);
+      });
+
+      passage.style.setProperty('--fade', Math.max(0, (t - 0.56) / 0.34));
+      passage.style.setProperty('--push', 1.24 - 0.24 * t);
+    }
+    function request() {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(render);
+      }
+    }
+    function layout() {
+      start = passage.getBoundingClientRect().top + window.scrollY;
+      distance = Math.max(1, passage.offsetHeight - window.innerHeight);
+      request();
+    }
+    new ResizeObserver(layout).observe(document.body);
+    window.addEventListener('resize', layout);
+    window.addEventListener('scroll', request, { passive: true });
+    reduce.addEventListener('change', layout);
+    layout();
   }
   const story = document.querySelector('.story');
   if (!story) return;
@@ -63,7 +124,7 @@
     previous = progress + zoom;
     line.style.strokeDashoffset = 1 - progress;
     const t = zoom * zoom * (3 - 2 * zoom);
-    frames.style.transform = 'scale(' + (0.42 + 0.58 * t) + ') rotate(' + (-5 + 5 * t) + 'deg)';
+    frames.style.transform = 'scale(' + (0.44 + 0.56 * t) + ')';
     frames.style.setProperty('--wash', 0.74 * (1 - t));
   }
   function schedule() {
