@@ -10,32 +10,39 @@
     deck = q('.deck'),
     sky = q('.sky canvas'),
     ctx = sky.getContext('2d');
-  const photo = new Image();
+  const headshot = new Image();
   let dots = [],
     pending = false,
     depth = 0,
     area = 0,
     hover = -1;
-  function sample() {
+  function sample(photo, gallery) {
     const c = document.createElement('canvas');
     c.width = 124;
     c.height = 152;
     const g = c.getContext('2d');
     const w = photo.naturalWidth,
       h = photo.naturalHeight;
-    g.drawImage(photo, w * 0.485, h * 0.417, w * 0.161, h * 0.15, 0, 0, 124, 152);
+    if (gallery) g.drawImage(photo, w * 0.485, h * 0.417, w * 0.161, h * 0.15, 0, 0, 124, 152);
+    else g.drawImage(photo, w * 0.19, h * 0.025, w * 0.62, h * 0.76, 0, 0, 124, 152);
     const data = g.getImageData(0, 0, 124, 152).data;
-    dots = [];
+    const points = [];
     for (let i = 0; i < data.length / 4; i++) {
       const x = (i % 124) - 62,
         y = Math.floor(i / 124) - 76,
         v = data[i * 4 + 1] / 255;
       if (v > 0.89 || (x * x) / 3200 + (y * y) / 5800 > 1) continue;
-      dots.push([x, y, v, Math.sin(i * 53.71), Math.cos(i * 73.11)]);
+      points.push([x, y, gallery ? v : Math.pow(v, 0.8), Math.sin(i * 53.71), Math.cos(i * 73.11)]);
+    }
+    if (!gallery) {
+      dots = points;
+      last = -1;
+      schedule();
+      return;
     }
     const fg = face.getContext('2d');
     fg.fillStyle = '#9ae8ff';
-    for (const [x, y, v] of dots) {
+    for (const [x, y, v] of points) {
       fg.globalAlpha = Math.min(1, v * 1.65);
       fg.fillRect(360 + x * 2.9, 230 + y * 2.9, 2.25, 2.25);
     }
@@ -45,8 +52,11 @@
   const face = document.createElement('canvas');
   face.width = 720;
   face.height = 460;
-  photo.onload = sample;
-  photo.src = q('.portrait').src;
+  headshot.onload = () => sample(headshot, false);
+  headshot.src = '/images/hero/particle-headshot.webp';
+  const galleryPhoto = new Image();
+  galleryPhoto.src = q('.portrait').src;
+  galleryPhoto.onload = () => sample(galleryPhoto, true);
   function field(p) {
     const w = sky.width,
       h = sky.height,
