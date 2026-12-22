@@ -14,7 +14,6 @@
   let dots = [],
     pending = false,
     depth = 0,
-    area = 0,
     hover = -1;
   function sample(photo, gallery) {
     const c = document.createElement('canvas');
@@ -55,7 +54,7 @@
   headshot.onload = () => sample(headshot, false);
   headshot.src = '/images/hero/particle-headshot.webp';
   const galleryPhoto = new Image();
-  galleryPhoto.src = q('.portrait').src;
+  galleryPhoto.src = '/images/hero/portrait-original.webp';
   galleryPhoto.onload = () => sample(galleryPhoto, true);
   function field(p) {
     const w = sky.width,
@@ -253,7 +252,6 @@
       .map((el) => el.getBoundingClientRect().top)
       .findLastIndex((top) => top <= h * 0.45);
     links.forEach((a, i) => a.toggleAttribute('aria-current', i === focus));
-    area = rect.top < h * 0.6 && dr.bottom > 0 ? 1 : 0;
     depth = still ? 0.62 : clamp(-rect.top / Math.max(1, rect.height - h));
     if (rect.top < h && rect.bottom > 0) {
       const v = clamp((depth - 0.08) * 4);
@@ -318,12 +316,13 @@
   reduce.addEventListener('change', resize);
   resize();
   const sound = q('#sound');
-  if (!window.AudioContext) return;
+  const music = new window.Audio();
+  music.loop = true;
+  music.volume = 0.35;
   sound.hidden = false;
   let ac,
     bus,
-    timer,
-    beat = 0,
+    revision = 0,
     on = false;
   function tone(freq, end, duration, vol, kind = 'sine') {
     const o = ac.createOscillator(),
@@ -339,52 +338,38 @@
     o.start(t);
     o.stop(t + duration + 0.01);
   }
-  function play() {
-    if (document.hidden || !on) return;
-    const b = beat++ % 16;
-    if (area) {
-      if (b % 4 === 0) {
-        tone(73, 72, 3, 0.19, 'triangle');
-        tone(110, 111, 2.4, 0.11);
-      }
-      if (b % 3 === 0) tone(175, 42, 0.42, 0.14);
-    } else {
-      if (b % 4 === 0) {
-        const f = [146.83, 130.81, 110, 164.81][b / 4];
-        [1, 1.5, 2.25].forEach((x) => tone(x * f, x * f * 0.997, 1.65, 0.09, 'triangle'));
-      }
-      if ([0, 3, 8, 10].includes(b)) tone(115, 42, 0.28, 0.32);
-      if (b % 4 === 2) tone(1800, 360, 0.055, 0.028, 'triangle');
+  function syncSound() {
+    const current = ++revision;
+    sound.setAttribute('aria-pressed', String(on));
+    sound.title = on ? 'Mute sound' : 'Enable sound';
+    if (!on || document.hidden) {
+      music.pause();
+      ac?.suspend();
+      return;
     }
+    if (!music.src) music.src = '/legend-of-martial-artist.mp3';
+    music.play().catch(() => {
+      if (current !== revision) return;
+      on = false;
+      syncSound();
+      sound.title = 'Playback failed. Try again';
+    });
+    ac?.resume();
   }
-  sound.onclick = async () => {
-    if (!ac) {
+  sound.onclick = () => {
+    on = !on;
+    if (on && !ac && window.AudioContext) {
       ac = new window.AudioContext();
       bus = ac.createGain();
       bus.gain.value = 0.26;
       bus.connect(ac.destination);
     }
-    on = !on;
-    sound.setAttribute('aria-pressed', String(on));
-    sound.title = on ? 'Mute sound' : 'Enable sound';
-    if (on) {
-      await ac.resume();
-      tone(540, 1180, 0.085, 0.3);
-      play();
-      timer = window.setInterval(play, 360);
-    } else {
-      window.clearInterval(timer);
-      await ac.suspend();
-    }
+    syncSound();
+    if (on && ac) tone(540, 1180, 0.085, 0.3);
   };
   document.addEventListener('click', (e) => {
-    if (on && e.target.closest('a,button,summary') && !sound.contains(e.target))
+    if (on && ac && e.target.closest('a,button,summary') && !sound.contains(e.target))
       tone(790, 340, 0.082, 0.26);
   });
-  document.addEventListener('visibilitychange', () => {
-    if (on) {
-      if (document.hidden) ac.suspend();
-      else ac.resume();
-    }
-  });
+  document.addEventListener('visibilitychange', syncSound);
 })();
