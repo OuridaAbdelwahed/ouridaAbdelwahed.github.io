@@ -15,15 +15,14 @@
     pending = false,
     depth = 0,
     hover = -1;
-  function sample(photo, gallery) {
+  function sample(photo) {
     const c = document.createElement('canvas');
     c.width = 124;
     c.height = 152;
     const g = c.getContext('2d');
     const w = photo.naturalWidth,
       h = photo.naturalHeight;
-    if (gallery) g.drawImage(photo, w * 0.485, h * 0.417, w * 0.161, h * 0.15, 0, 0, 124, 152);
-    else g.drawImage(photo, w * 0.19, h * 0.025, w * 0.62, h * 0.76, 0, 0, 124, 152);
+    g.drawImage(photo, w * 0.19, h * 0.025, w * 0.62, h * 0.76, 0, 0, 124, 152);
     const data = g.getImageData(0, 0, 124, 152).data;
     const points = [];
     for (let i = 0; i < data.length / 4; i++) {
@@ -31,14 +30,9 @@
         y = Math.floor(i / 124) - 76,
         v = data[i * 4 + 1] / 255;
       if (v > 0.89 || (x * x) / 3200 + (y * y) / 5800 > 1) continue;
-      points.push([x, y, gallery ? v : Math.pow(v, 0.8), Math.sin(i * 53.71), Math.cos(i * 73.11)]);
+      points.push([x, y, Math.pow(v, 0.8), Math.sin(i * 53.71), Math.cos(i * 73.11)]);
     }
-    if (!gallery) {
-      dots = points;
-      last = -1;
-      schedule();
-      return;
-    }
+    dots = points;
     const fg = face.getContext('2d');
     fg.fillStyle = '#9ae8ff';
     for (const [x, y, v] of points) {
@@ -51,11 +45,8 @@
   const face = document.createElement('canvas');
   face.width = 720;
   face.height = 460;
-  headshot.onload = () => sample(headshot, false);
+  headshot.onload = () => sample(headshot);
   headshot.src = '/images/hero/particle-headshot.webp';
-  const galleryPhoto = new Image();
-  galleryPhoto.src = '/images/hero/portrait-original.webp';
-  galleryPhoto.onload = () => sample(galleryPhoto, true);
   function field(p) {
     const w = sky.width,
       h = sky.height,
