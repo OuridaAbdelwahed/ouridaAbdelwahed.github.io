@@ -80,7 +80,7 @@ const study = [
       type="font/woff2"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="/studio.css?v=2" />
+    <link rel="stylesheet" href="/studio.css?v=3" />
   </head>
   <body>
 <canvas id="form" aria-hidden="true"></canvas>
@@ -119,6 +119,21 @@ const study = [
       </div>
       </header>
     <main>
+      <section class="story">
+        <h2><b>Computer vision</b> <b>in the classroom.</b></h2>
+        <svg class="thread" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="ink"><stop stop-color="#809fff"/><stop offset=".52" stop-color="#183dff"/><stop offset="1" stop-color="#0626ba"/></linearGradient></defs>
+          <path pathLength="1" d="M-30 42 C340 12 480 407 219 339 C23 288 581 -31 724 94 S982 217 1230 72" fill="none" stroke="url(#ink)" stroke-linecap="round" stroke-width="13"/>
+        </svg>
+        <p>At EST Khénifra, I built SmartPresence to help teachers track attendance. Here’s where I showed the team how it works.</p>
+        <div class="reel">
+          <div class="frames">
+            <img loading="lazy" src="/assets/originals/img1.jpeg" alt="Presenting SmartPresence at EST Khénifra"/>
+            <img loading="lazy" src="/assets/originals/img4.jpeg" alt="Abdelwahed beside the SmartPresence dashboard"/>
+            <img loading="lazy" src="/assets/originals/img5.jpeg" alt=""/>
+          </div>
+        </div>
+      </section>
       <section id="work">
         <h2>Selected work<span>.</span></h2>
         <div class="grid">
@@ -262,6 +277,7 @@ const study = [
         if (e.target === modal || e.target.closest('a')) modal.close();
       };
     </script>
-    <script is:inline defer src="/form.js?v=2"></script>
+    <script is:inline defer src="/reveal.js?v=3"></script>
+    <script is:inline defer src="/form.js?v=3"></script>
   </body>
 </html>

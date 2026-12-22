@@ -2,7 +2,8 @@
 const canvas = document.querySelector('#form');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const compactViewport = matchMedia('(max-width:800px)');
-let iShadow = 1,
+let workStart,
+  iShadow = 1,
   position = scrollY,
   draw,
   frame,
@@ -183,11 +184,21 @@ function measure() {
   }
   const hero = bounds(targets[0]);
   place(0, hero.cx, hero.cy, hero.size, 0, 0, 0);
+  const story = document.querySelector('.story');
+  if (story) {
+    const title = bounds(story.querySelector('h2'));
+    const note = bounds(story.querySelector('p'));
+    const reel = bounds(story.querySelector('.reel'));
+    place(title.cy - H * 0.5, W * 0.09, title.cy - W * 0.06, W * 0.18, 0.43, 0.87, 0.82);
+    place(note.cy - H * 0.5, W * 0.23, note.cy, W * 0.32, 1, 2.4, 0.1);
+    place(reel.cy - H * 0.5, W * 0.5, reel.cy, W * 0.35, 2, 4, 0.87);
+  }
   const heading = (selector, scale, form, turn, chrome) => {
     const b = bounds(document.querySelector(selector));
     place(b.cy - H * 0.5, W * (phone ? 0.89 : 0.845), b.cy, W * scale, form, turn, chrome);
   };
   heading('#work h2', phone ? 0.16 : 0.21, 1, 1.9, 0.83);
+  workStart = stops[stops.length - 1].at;
   targets.slice(1).forEach((el, i) => {
     const b = bounds(el),
       focus = b.cy - H * 0.5;
@@ -270,13 +281,15 @@ function tick(now) {
   const t = Math.min(1, (sy - a.at) / Math.max(1, b.at - a.at)),
     u = t * t * (3 - 2 * t);
   const lerp = (k) => a[k] + (b[k] - a[k]) * u;
-  const change = b.form !== a.form;
+  const change = b.form !== a.form && a.at > 0;
   // Fold the silhouette between sections and keep the surface continuous.
   const fold = change ? Math.sin(Math.PI * t) ** 2 : 0;
   const size = lerp('size') * (1 - fold * (compactViewport.matches ? 0.79 : 0.64));
   const pathX = lerp('cx');
   const swing =
-    compactViewport.matches && i > 3 && i <= 9 ? fold * (innerWidth * 0.955 - pathX) : 0;
+    compactViewport.matches && a.turn >= 1.9 && a.turn < 14 && a.form >= 1 && a.at >= workStart
+      ? fold * (innerWidth * 0.955 - pathX)
+      : 0;
   const cx = pathX + swing,
     cy = a.cy + (b.cy - a.cy) * (0.22 * t + 0.78 * u) - sy;
   canvas.style.transform =
@@ -303,7 +316,9 @@ function start() {
   try {
     if (!draw) init();
     measure();
-    last=0; position=scrollY; tick(0);
+    last = 0;
+    position = scrollY;
+    tick(0);
     document.body.classList.add('live');
   } catch {
     draw = null;
@@ -315,7 +330,7 @@ canvas.onwebglcontextlost = (e) => {
   document.body.classList.remove('live');
 };
 canvas.onwebglcontextrestored = start;
-motion.addEventListener('change',start);
+motion.addEventListener('change', start);
 window.addEventListener('scroll', schedule, { passive: true });
 window.addEventListener('resize', measure);
 window.addEventListener(
@@ -332,4 +347,3 @@ document.addEventListener('visibilitychange', schedule);
 const observer = new ResizeObserver(measure);
 document.querySelectorAll('header,section,footer').forEach((el) => observer.observe(el));
 start();
-
