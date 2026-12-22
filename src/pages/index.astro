@@ -1,4 +1,5 @@
 ---
+import Arrow from "../components/Arrow.astro";
 import { certificates } from '../data/certificates';
 import { projects } from '../data/projects';
 const est = 'https://estkh.usms.ac.ma/';
@@ -6,14 +7,12 @@ const email = 'ouridaabdelwahed@gmail.com';
 const work = [
   {
     title: 'SmartPresence',
-    type: 'Computer vision',
     desc: 'I integrated a pretrained InsightFace model to track attendance at EST Khénifra. Teachers can review absences by group and class session.',
     stack: 'Python · InsightFace · PostgreSQL · Chart.js',
     links: [['Open SmartPresence', est + 'smartPresence']],
   },
   {
     title: 'EST digital services',
-    type: 'Academic infrastructure',
     desc: 'I built separate workspaces for students and professors, a searchable library of reports and a document verification service. Both EST platforms run on Ubuntu with Nginx.',
     stack: 'REST APIs · Laravel · Nginx',
     links: [
@@ -25,14 +24,12 @@ const work = [
   },
   {
     title: 'Leaders of Tomorrow',
-    type: 'Community platform',
     desc: 'I built our club’s public website and a dashboard for memberships, ticketing, attendance and finances. Each organizer sees the tools for their role.',
     stack: 'Role-based access · Event management',
     links: [['Visit the club', 'https://leadersoftomorrowestk.com']],
   },
   {
     title: 'Habchi Marbre',
-    type: 'Inventory management',
     desc: 'I developed a desktop application to track marble and granite purchases, sales and stock levels. Staff can look up suppliers and see low-stock alerts.',
     stack: 'Python · PyQt · SQLite',
     links: [],
@@ -83,9 +80,10 @@ const study = [
       type="font/woff2"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="/studio.css" />
+    <link rel="stylesheet" href="/studio.css?v=2" />
   </head>
   <body>
+<canvas id="form" aria-hidden="true"></canvas>
     <header id="home">
       <nav>
         <a class="brand" href="#home" aria-label="Abdelwahed Ourida, home"
@@ -94,8 +92,8 @@ const study = [
         <div class="navlinks">
           <a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a>
         </div>
-        <a class="pill" href="#contact">Let’s talk <span>↗</span></a>
-        <button id="menu" aria-expanded="false" aria-controls="mobile">Menu ☰</button>
+        <a class="pill" href="#contact">Let’s talk <Arrow/></a>
+        <button id="menu" aria-expanded="false" aria-controls="mobile">Menu</button>
       </nav>
       <div id="mobile" hidden>
         <a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a
@@ -103,66 +101,45 @@ const study = [
       </div>
       <div class="intro">
         <div class="copy">
-          <small><i></i> Available for internships</small>
+
           <h1>Abdelwahed<br />Ourida<span>.</span></h1>
           <p>Data Engineering &amp; AI Student<br /><span>EST Khénifra, Morocco</span></p>
-          <a class="pill blue" href="#work">Explore work <span>↓</span></a><button
+          <a class="pill blue" href="#work">Explore work <Arrow kind="down"/></a><button
             class="cv"
-            id="choose">Download CV <span>⇩</span></button>
+            id="choose">Download CV <Arrow kind="download"/></button>
         </div>
-        <div class="stage">
+        <div class="stage target">
           <img
             id="poster"
             src="form0.webp"
             fetchpriority="high"
             alt="A polished cobalt knot with a ribbed surface"
-          /><canvas aria-hidden="true" id="form"></canvas>
+          />
         </div>
       </div>
-      <div class="rail">
-        <a href="#work"><b>↓</b> Scroll to explore</a><div class="controls">
-          <button hidden id="pause"></button><small aria-live="polite"
-            ><strong id="number">01</strong> / 03</small
-          ><button data-dir="-1" aria-label="Previous sculpture">←</button><button
-            data-dir="1"
-            aria-label="Next sculpture">→</button>
-        </div>
-      </div>
-    </header>
+      </header>
     <main>
       <section id="work">
-        <small>01 / Portfolio</small><h2>Selected work<span>.</span></h2>
+        <h2>Selected work<span>.</span></h2>
         <div class="grid">
           {
             work.map((p, i) => (
               <article>
-                <div class={'art a' + i} aria-hidden="true">
-                  <>
-                    <div class="sculpt">
-                      {Array.from({ length: 25 }, (_, j) => (
-                        <i style={'--i:' + j} />
-                      ))}
-                    </div>
-                    <small>
-                      0{i + 1} / {p.type}
-                    </small>
-                  </>
-                </div>
-                <>
-                  <h3>{p.title}</h3>
+                <div class="target" aria-hidden="true"><img loading="lazy" alt="" src={'/form'+[1,2,0,1][i]+'.webp'}/></div>
+                <div class="description">
+                <h3>{p.title}</h3>
                   <p>{p.desc}</p>
                   <div class="stack">{p.stack}</div>
-                </>
                 <div class="links">
                   {p.links.map(([label, url]) => (
-                    <a href={url}>{label} ↗</a>
+                    <a href={url}>{label} <Arrow/></a>
                   ))}
                 </div>
-              </article>
+              </div></article>
             ))
           }
         </div>
-        <h3>More projects</h3>
+        <h3 class="extra">More projects</h3>
         {
           projects
             .filter((p) => /ticket|izar|zenata/i.test(p.title))
@@ -179,7 +156,7 @@ const study = [
       </section>
       <section id="about">
         <div>
-          <small>02 / About me</small><h2>Beyond<br />the code<span>.</span></h2><img
+          <h2>About me<span>.</span></h2><img
             class="portrait"
             src="/images/hero/portrait-original.webp"
             loading="lazy"
@@ -219,7 +196,7 @@ const study = [
         </div>
       </section>
       <section id="experience">
-        <small>03 / Background</small>
+
         {
           [timeline, study].map((list, i) => (
             <div>
@@ -238,24 +215,24 @@ const study = [
           ))
         }
         <h3>Certificates</h3><div class="links">
-          {certificates.map((c) => <a href={'/' + c.image}>{c.title} ↗</a>)}
+          {certificates.map((c) => <a href={'/' + c.image}>{c.title} <Arrow/></a>)}
         </div>
         <div id="cv">
           <h3>French CVs</h3><div class="links">
-            <a download href="/assets/Abdelwahed-Ourida-CV.pdf">ATS CV ↓</a><a
+            <a download href="/assets/Abdelwahed-Ourida-CV.pdf">ATS CV <Arrow kind="download"/></a><a
               download
-              href="/assets/Abdelwahed-OURIDA-Photo.pdf">Photo CV ↓</a>
+              href="/assets/Abdelwahed-OURIDA-Photo.pdf">Photo CV <Arrow kind="download"/></a>
           </div>
         </div>
       </section>
     </main>
     <footer id="contact">
-      <small>04 / Contact</small><h2>Let’s talk.</h2><a class="email" href={'mailto:' + email}
-        >{email} ↗</a
+      <h2>Let’s talk.</h2><a class="email" href={'mailto:' + email}
+        >{email} <Arrow/></a
       ><div class="links">
-        <a href="https://www.linkedin.com/in/ourida-abdelwahed/">LinkedIn ↗</a><a
-          href="https://github.com/OuridaAbdelwahed">GitHub ↗</a
-        ><a href="https://wa.me/212674959442">WhatsApp ↗</a><a href="#home">Back to top ↑</a>
+        <a href="https://www.linkedin.com/in/ourida-abdelwahed/">LinkedIn <Arrow/></a><a
+          href="https://github.com/OuridaAbdelwahed">GitHub <Arrow/></a
+        ><a href="https://wa.me/212674959442">WhatsApp <Arrow/></a><a href="#home">Back to top <Arrow kind="up"/></a>
       </div>
     </footer>
     <dialog aria-labelledby="choice">
@@ -270,7 +247,7 @@ const study = [
       function toggle(open) {
         mobile.hidden = !open;
         menu.setAttribute('aria-expanded', String(open));
-        menu.textContent = open ? 'Close ×' : 'Menu ☰';
+        menu.textContent = open ? 'Close' : 'Menu';
       }
       menu.onclick = () => toggle(mobile.hidden);
       mobile.onclick = () => toggle(false);
@@ -285,6 +262,6 @@ const study = [
         if (e.target === modal || e.target.closest('a')) modal.close();
       };
     </script>
-    <script is:inline defer src="/form.js"></script>
+    <script is:inline defer src="/form.js?v=2"></script>
   </body>
 </html>
