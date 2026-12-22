@@ -1,11 +1,11 @@
 {
   "name": "Abdelwahed Ourida Portfolio",
   "short_name": "AO Portfolio",
-  "description": "Data engineering, AI, and full-stack development portfolio of Abdelwahed Ourida.",
+  "description": "Data engineering and AI portfolio of Abdelwahed Ourida.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#070b14",
-  "theme_color": "#070b14",
+  "background_color": "#edf1f7",
+  "theme_color": "#edf1f7",
   "icons": [
     {
       "src": "favicon.svg",
@@ -15,3 +15,4 @@
     }
   ]
 }
+

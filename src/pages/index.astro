@@ -1,22 +1,290 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import AboutSection from '@/components/sections/AboutSection.astro';
-import CapabilitiesSection from '@/components/sections/CapabilitiesSection.astro';
-import ContactSection from '@/components/sections/ContactSection.astro';
-import EducationSection from '@/components/sections/EducationSection.astro';
-import ExperienceSection from '@/components/sections/ExperienceSection.astro';
-import HeroSection from '@/components/sections/HeroSection.astro';
-import ProjectsSection from '@/components/sections/ProjectsSection.astro';
+import { certificates } from '../data/certificates';
+import { projects } from '../data/projects';
+const est = 'https://estkh.usms.ac.ma/';
+const email = 'ouridaabdelwahed@gmail.com';
+const work = [
+  {
+    title: 'SmartPresence',
+    type: 'Computer vision',
+    desc: 'I integrated a pretrained InsightFace model to track attendance at EST Khénifra. Teachers can review absences by group and class session.',
+    stack: 'Python · InsightFace · PostgreSQL · Chart.js',
+    links: [['Open SmartPresence', est + 'smartPresence']],
+  },
+  {
+    title: 'EST digital services',
+    type: 'Academic infrastructure',
+    desc: 'I built separate workspaces for students and professors, a searchable library of reports and a document verification service. Both EST platforms run on Ubuntu with Nginx.',
+    stack: 'REST APIs · Laravel · Nginx',
+    links: [
+      ['e-Talib', est + 'login/etudiant'],
+      ['e-Prof', est + 'login/professeur'],
+      ['Reports', est + 'memoires-et-rapports-de-stage'],
+      ['E-vérifier', est + 'verification-des-documents'],
+    ],
+  },
+  {
+    title: 'Leaders of Tomorrow',
+    type: 'Community platform',
+    desc: 'I built our club’s public website and a dashboard for memberships, ticketing, attendance and finances. Each organizer sees the tools for their role.',
+    stack: 'Role-based access · Event management',
+    links: [['Visit the club', 'https://leadersoftomorrowestk.com']],
+  },
+  {
+    title: 'Habchi Marbre',
+    type: 'Inventory management',
+    desc: 'I developed a desktop application to track marble and granite purchases, sales and stock levels. Staff can look up suppliers and see low-stock alerts.',
+    stack: 'Python · PyQt · SQLite',
+    links: [],
+  },
+];
+const timeline = [
+  ['Jul – Aug 2026', 'Habchi Marbre', 'Software development intern · Khénifra'],
+  [
+    'May – Jun 2026',
+    'EST Khénifra',
+    'IT intern · Deployed SmartPresence and the school’s digital services',
+  ],
+  [
+    'Sep 2025 – present',
+    'Leaders of Tomorrow',
+    'Co-founder and design lead · Co-organized The First Step',
+  ],
+  ['Jul – Aug 2025', 'ONEE', 'Commercial operations intern · Erfoud'],
+];
+const study = [
+  [
+    '2025 – 2027',
+    'EST Khénifra',
+    'DUT in Data Engineering and Artificial Intelligence · Expected June 2027',
+  ],
+  ['2024 – 2025', 'Lycée Technique, Errachidia', 'BTS in web development · First year'],
+  ['2024', 'Lycée Hassan II, Tinejdad', 'Baccalaureate in physics and chemistry'],
+];
 ---
 
-<BaseLayout>
-  <main id="main-content">
-    <HeroSection />
-    <AboutSection />
-    <CapabilitiesSection />
-    <ExperienceSection />
-    <ProjectsSection />
-    <EducationSection />
-    <ContactSection />
-  </main>
-</BaseLayout>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Abdelwahed Ourida — Data Engineering & AI</title>
+    <meta
+      name="description"
+      content="Data Engineering and AI student in Khénifra, Morocco. Explore my computer vision, database and software projects, experience and CVs."
+    />
+    <link rel="canonical" href="https://ouridaabdelwahed.github.io/" />
+    <meta property="og:title" content="Abdelwahed Ourida — Data Engineering & AI" />
+    <meta property="og:image" content="https://ouridaabdelwahed.github.io/preview.jpg" />
+    <meta property="og:description" content="Explore SmartPresence, EST Khénifra’s digital services and my Python inventory management application." />
+    <link rel="icon" href="/favicon.svg" /><link
+      rel="preload"
+      href="/geist.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="/studio.css" />
+  </head>
+  <body>
+    <header id="home">
+      <nav>
+        <a class="brand" href="#home" aria-label="Abdelwahed Ourida, home"
+          ><img src="/favicon.svg" width="74" height="42" alt="" /></a
+        >
+        <div class="navlinks">
+          <a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a>
+        </div>
+        <a class="pill" href="#contact">Let’s talk <span>↗</span></a>
+        <button id="menu" aria-expanded="false" aria-controls="mobile">Menu ☰</button>
+      </nav>
+      <div id="mobile" hidden>
+        <a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a
+          href="#cv">Download CV</a>
+      </div>
+      <div class="intro">
+        <div class="copy">
+          <small><i></i> Available for internships</small>
+          <h1>Abdelwahed<br />Ourida<span>.</span></h1>
+          <p>Data Engineering &amp; AI Student<br /><span>EST Khénifra, Morocco</span></p>
+          <a class="pill blue" href="#work">Explore work <span>↓</span></a><button
+            class="cv"
+            id="choose">Download CV <span>⇩</span></button>
+        </div>
+        <div class="stage">
+          <img
+            id="poster"
+            src="form0.webp"
+            fetchpriority="high"
+            alt="A polished cobalt knot with a ribbed surface"
+          /><canvas aria-hidden="true" id="form"></canvas>
+        </div>
+      </div>
+      <div class="rail">
+        <a href="#work"><b>↓</b> Scroll to explore</a><div class="controls">
+          <button hidden id="pause"></button><small aria-live="polite"
+            ><strong id="number">01</strong> / 03</small
+          ><button data-dir="-1" aria-label="Previous sculpture">←</button><button
+            data-dir="1"
+            aria-label="Next sculpture">→</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section id="work">
+        <small>01 / Portfolio</small><h2>Selected work<span>.</span></h2>
+        <div class="grid">
+          {
+            work.map((p, i) => (
+              <article>
+                <div class={'art a' + i} aria-hidden="true">
+                  <>
+                    <div class="sculpt">
+                      {Array.from({ length: 25 }, (_, j) => (
+                        <i style={'--i:' + j} />
+                      ))}
+                    </div>
+                    <small>
+                      0{i + 1} / {p.type}
+                    </small>
+                  </>
+                </div>
+                <>
+                  <h3>{p.title}</h3>
+                  <p>{p.desc}</p>
+                  <div class="stack">{p.stack}</div>
+                </>
+                <div class="links">
+                  {p.links.map(([label, url]) => (
+                    <a href={url}>{label} ↗</a>
+                  ))}
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <h3>More projects</h3>
+        {
+          projects
+            .filter((p) => /ticket|izar|zenata/i.test(p.title))
+            .map((p) => (
+              <details>
+                <>
+                  <summary>{p.title}</summary>
+                  <p>{p.solution}</p>
+                  <p>{p.technologies.join(' · ')}</p>
+                </>
+              </details>
+            ))
+        }
+      </section>
+      <section id="about">
+        <div>
+          <small>02 / About me</small><h2>Beyond<br />the code<span>.</span></h2><img
+            class="portrait"
+            src="/images/hero/portrait-original.webp"
+            loading="lazy"
+            alt="Abdelwahed Ourida"
+          />
+        </div>
+        <div>
+          <h3>
+            I study data engineering and AI at EST Khénifra, part of Sultan Moulay Slimane
+            University.
+          </h3><p>
+            My projects start with everyday questions. Who missed a session? Which products are
+            running low? I build the data models, interfaces and tools that help people answer them.
+          </p>
+          <p>
+            As co-founder and design lead of Leaders of Tomorrow, I work on our visual identity and
+            events. I also helped organize an international conference on language teaching in the
+            digital age.
+          </p>
+          {
+            [
+              ['Data', 'SQL, PostgreSQL, MySQL, SQLite, NumPy, Matplotlib'],
+              [
+                'AI & software',
+                'Python, InsightFace, FastAPI, PyQt, PHP, Laravel, JavaScript, React',
+              ],
+              ['Deployment', 'Ubuntu, Nginx'],
+              ['Languages', 'Arabic, French, English'],
+            ].map(([k, v]) => (
+              <p>
+                <strong>{k}</strong>
+                <br />
+                {v}
+              </p>
+            ))
+          }
+        </div>
+      </section>
+      <section id="experience">
+        <small>03 / Background</small>
+        {
+          [timeline, study].map((list, i) => (
+            <div>
+              <h2>
+                {i ? 'Education' : 'Experience'}
+                <span>.</span>
+              </h2>
+              {list.map(([date, place, task]) => (
+                <div class="row">
+                  <small>{date}</small>
+                  <strong>{place}</strong>
+                  <div>{task}</div>
+                </div>
+              ))}
+            </div>
+          ))
+        }
+        <h3>Certificates</h3><div class="links">
+          {certificates.map((c) => <a href={'/' + c.image}>{c.title} ↗</a>)}
+        </div>
+        <div id="cv">
+          <h3>French CVs</h3><div class="links">
+            <a download href="/assets/Abdelwahed-Ourida-CV.pdf">ATS CV ↓</a><a
+              download
+              href="/assets/Abdelwahed-OURIDA-Photo.pdf">Photo CV ↓</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer id="contact">
+      <small>04 / Contact</small><h2>Let’s talk.</h2><a class="email" href={'mailto:' + email}
+        >{email} ↗</a
+      ><div class="links">
+        <a href="https://www.linkedin.com/in/ourida-abdelwahed/">LinkedIn ↗</a><a
+          href="https://github.com/OuridaAbdelwahed">GitHub ↗</a
+        ><a href="https://wa.me/212674959442">WhatsApp ↗</a><a href="#home">Back to top ↑</a>
+      </div>
+    </footer>
+    <dialog aria-labelledby="choice">
+      <form method="dialog"><button aria-label="Close">×</button></form><h3 id="choice">
+        Download CV
+      </h3><p>French · PDF</p><div id="options"></div>
+    </dialog>
+    <script is:inline>
+      const menu = document.querySelector('#menu'),
+        mobile = document.querySelector('#mobile'),
+        modal = document.querySelector('dialog');
+      function toggle(open) {
+        mobile.hidden = !open;
+        menu.setAttribute('aria-expanded', String(open));
+        menu.textContent = open ? 'Close ×' : 'Menu ☰';
+      }
+      menu.onclick = () => toggle(mobile.hidden);
+      mobile.onclick = () => toggle(false);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') toggle(false);
+      });
+      document
+        .querySelector('#options')
+        .append(document.querySelector('#cv .links').cloneNode(true));
+      document.querySelector('#choose').onclick = () => modal.showModal();
+      modal.onclick = (e) => {
+        if (e.target === modal || e.target.closest('a')) modal.close();
+      };
+    </script>
+    <script is:inline defer src="/form.js"></script>
+  </body>
+</html>
