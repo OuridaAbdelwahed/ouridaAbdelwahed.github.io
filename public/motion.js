@@ -243,10 +243,6 @@
       .map((el) => el.getBoundingClientRect().top)
       .findLastIndex((top) => top <= h * 0.45);
     links.forEach((a, i) => a.toggleAttribute('aria-current', i === focus));
-    q('#meter').style.setProperty(
-      '--progress',
-      (400 * y) / Math.max(1, document.documentElement.scrollHeight - h) + '%',
-    );
     area = rect.top < h * 0.6 && dr.bottom > 0 ? 1 : 0;
     depth = still ? 0.62 : clamp(-rect.top / Math.max(1, rect.height - h));
     if (rect.top < h && rect.bottom > 0) {

@@ -80,12 +80,12 @@ const study = [
       type="font/woff2"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="/studio.css?v=5" />
+    <link rel="stylesheet" href="/studio.css?v=6" />
   </head>
   <body>
 <canvas id="form" aria-hidden="true"></canvas>
     <header id="home">
-      <div id="halo" aria-hidden="true"></div><div id="meter" aria-hidden="true"></div>
+      <div id="halo" aria-hidden="true"></div>
       <nav>
         <a class="brand" href="#home" aria-label="Abdelwahed Ourida, home"
           ><img src="/favicon.svg" width="74" height="42" alt="" /></a
@@ -136,8 +136,7 @@ const study = [
           </div>
         </div>
       </section>
-      <section id="projects">
-        <div class="indexTitle"><h2>Projects</h2><div>0{work.length}<Arrow kind="down"/></div></div>
+      <section id="projects" aria-label="Projects">
         <div class="tiles">{work.map((p,i)=><a class="tile" href={'#case-'+i}>
           <div class="visual"><canvas width="720" height="460" aria-hidden="true"></canvas></div>
           <small>{p.stack}</small><strong>{p.title}</strong>
@@ -208,7 +207,6 @@ const study = [
           </p>
         </div>
       </section>
-      <div class="ticker" aria-hidden="true">{[0,1].map(()=> <div>Python · PostgreSQL · InsightFace · FastAPI · MySQL · PyQt · </div>)}</div>
       <section class="expert"><h2>Areas of<br/>expertise</h2>
         <div class="deck">{[
           ['Data','SQL','PostgreSQL','MySQL','SQLite','NumPy & Matplotlib'],
@@ -288,7 +286,7 @@ const study = [
       };
     </script>
     <script is:inline defer src="/reveal.js?v=5"></script>
-    <script is:inline defer src="/motion.js?v=5"></script>
+    <script is:inline defer src="/motion.js?v=6"></script>
     <script is:inline defer src="/form.js?v=5"></script>
   </body>
 </html>

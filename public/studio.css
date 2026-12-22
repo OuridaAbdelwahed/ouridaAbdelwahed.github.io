@@ -1085,8 +1085,7 @@ header {
   height: 8px;
   border-radius: 100%;
 }
-#halo,
-#meter {
+#halo {
   position: fixed;
   pointer-events: none;
   z-index: 20;
@@ -1099,22 +1098,6 @@ header {
   background: radial-gradient(#328fff50, transparent 68%);
   opacity: 0;
 }
-#meter {
-  top: 42%;
-  right: 1.4vw;
-  width: 5px;
-  height: 16vh;
-  border-radius: 9px;
-  background: #77819944;
-}
-#meter:after {
-  content: '';
-  display: block;
-  height: 20%;
-  background: #6577ac;
-  border-radius: 9px;
-  transform: translateY(var(--progress, 0%));
-}
 #projects,
 .bioStage,
 .expert {
@@ -1124,27 +1107,6 @@ header {
 }
 #projects {
   background: #f0f1fa;
-}
-.indexTitle {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 4vw 0 7vw;
-}
-.indexTitle h2 {
-  font-size: 15.3vw;
-  line-height: 1;
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: -0.065em;
-}
-.indexTitle > div {
-  font-size: 3.6vw;
-  display: grid;
-  gap: 3vw;
-}
-.indexTitle svg {
-  transform: rotate(-45deg);
 }
 .tiles {
   display: grid;
@@ -1382,32 +1344,9 @@ header {
   height: 100%;
   pointer-events: none;
 }
-.ticker {
-  background: #07080d;
-  color: white;
-  position: relative;
-  z-index: 2;
-  display: flex;
-  overflow: hidden;
-  padding: 4vw 0;
-  white-space: pre;
-  font-size: clamp(24px, 4vw, 90px);
-  letter-spacing: -0.05em;
-}
 @media (prefers-reduced-motion: no-preference) {
-  .ticker div {
-    animation: travel 26s linear infinite;
-  }
-  .ticker:hover div {
-    animation-play-state: paused;
-  }
   .visual {
     transition: transform 0.32s cubic-bezier(0.18, 0.74, 0.19, 1);
-  }
-}
-@keyframes travel {
-  to {
-    transform: translateX(-100%);
   }
 }
 .expert:before {
@@ -1423,12 +1362,6 @@ header {
     top: 55%;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ticker {
-    display: none;
-  }
-}
-
 html {scroll-padding-top:78px}
 #home {scroll-margin-top:0}
 #sound[aria-pressed=false] i {width:3px; height:2px}
